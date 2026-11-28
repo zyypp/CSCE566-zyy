@@ -1,0 +1,6 @@
+cora      MLP       test acc 0.7062 auc 0.9198 | val acc 0.6741 | {'stop_epoch': 54} | 2.3s
+cora      DeepWalk  test acc 0.8321 auc 0.9679 | val acc 0.8134 | {'C': 1} | 12.4s
+cora      GCN       test acc 0.8783 auc 0.9868 | val acc 0.8781 | {'best_epoch': 9} | 0.9s
+citeseer  MLP       test acc 0.6842 auc 0.9070 | val acc 0.6788 | {'stop_epoch': 53} | 1.3s
+citeseer  DeepWalk  test acc 0.5757 auc 0.8098 | val acc 0.5939 | {'C': 0.01} | 14.1s
+citeseer  GCN       test acc 0.7668 auc 0.9366 | val acc 0.7758 | {'best_epoch': 12} | 0.5s

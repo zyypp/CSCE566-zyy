@@ -1,0 +1,7 @@
+== cora
+  GCN (tuned)            val 0.8781/0.9708 | test 0.8783/0.9868 | {'hidden': 64, 'dropout': 0.5, 'wd': 0.0005, 'best_epoch': 9}
+  LW-GCN r0              val 0.8756/0.9743 | test 0.8835/0.9877 | {'hidden': 64, 'dropout': 0.5, 'wd': 0.001, 'best_epoch': 10}
+  Iter-LW-GCN r1 (ps 287, 0.990) val 0.8756/0.9736 | test 0.8814/0.9873 | {'hidden': 64, 'dropout': 0.7, 'wd': 0.0005, 'best_epoch': 11}
+  Iter-LW-GCN r2 (ps 572, 0.974) val 0.8756/0.9739 | test 0.8846/0.9871 | {'hidden': 64, 'dropout': 0.7, 'wd': 0.001, 'best_epoch': 11}
+  Iter-LW-GCN r3 (ps 857, 0.924) val 0.8756/0.9724 | test 0.8846/0.9869 | {'hidden': 64, 'dropout': 0.7, 'wd': 0.001, 'best_epoch': 10}
+  -> Iter-LW-GCN best round 0: test {'acc': 0.8835257082896117, 'auc': 0.987743127712787}  (345s)

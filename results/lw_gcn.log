@@ -1,0 +1,10 @@
+cora: OOF prior alone val acc 0.8010 (train-node OOF acc 0.8167) 96s
+  X+prior      val 0.8706/0.9741 | test 0.8825/0.9878 {'best_epoch': 10}
+  X+emb        val 0.8657/0.9755 | test 0.8793/0.9869 {'best_epoch': 8}
+  X+prior+emb  val 0.8657/0.9750 | test 0.8877/0.9893 {'best_epoch': 15}
+==> cora LW-GCN [X+prior] TEST acc 0.8825 auc 0.9878
+citeseer: OOF prior alone val acc 0.7394 (train-node OOF acc 0.6592) 161s
+  X+prior      val 0.7697/0.9353 | test 0.7582/0.9367 {'best_epoch': 13}
+  X+emb        val 0.7778/0.9348 | test 0.7676/0.9317 {'best_epoch': 4}
+  X+prior+emb  val 0.7818/0.9316 | test 0.7745/0.9327 {'best_epoch': 5}
+==> citeseer LW-GCN [X+prior+emb] TEST acc 0.7745 auc 0.9327

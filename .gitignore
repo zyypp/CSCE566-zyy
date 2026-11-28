@@ -1,0 +1,17 @@
+data/cora/
+data/citeseer/
+__pycache__/
+*.pyc
+results/*.lock
+results/env_create.log
+results/results.json
+TRACK.md
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+report/build.log

@@ -1,0 +1,3 @@
+  return torch.sparse_coo_tensor(
+cora      hop    scale 0.3 mask 0.5 | VAL seed42 0.8756 mean 0.8771 | test seed42 0.8867/0.9894 | seeds0-4 acc 0.8827 ± 0.0053 auc 0.9872
+citeseer  hop    scale 0.3 mask 0.5 | VAL seed42 0.7919 mean 0.7947 | test seed42 0.7823/0.9410 | seeds0-4 acc 0.7818 ± 0.0030 auc 0.9408

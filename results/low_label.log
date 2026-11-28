@@ -1,0 +1,8 @@
+cora k= 2: DeepWalk 0.4648/0.8594 | GCN 0.6369/0.9332 | LabelWalk 0.4229/0.8004 | IterLabelWalk 0.6170/0.9123 | best round 6
+cora k= 5: DeepWalk 0.6401/0.8842 | GCN 0.7629/0.9526 | LabelWalk 0.4890/0.8481 | IterLabelWalk 0.7083/0.9284 | best round 4
+cora k=10: DeepWalk 0.6758/0.9207 | GCN 0.7692/0.9534 | LabelWalk 0.5572/0.8840 | IterLabelWalk 0.6915/0.9221 | best round 4
+cora k=20: DeepWalk 0.7020/0.9320 | GCN 0.8048/0.9690 | LabelWalk 0.6233/0.9196 | IterLabelWalk 0.7062/0.9367 | best round 4
+citeseer k= 2: DeepWalk 0.4028/0.6632 | GCN 0.5602/0.8240 | LabelWalk 0.3296/0.6713 | IterLabelWalk 0.4914/0.7672 | best round 6
+citeseer k= 5: DeepWalk 0.4062/0.6486 | GCN 0.5654/0.8041 | LabelWalk 0.3503/0.6722 | IterLabelWalk 0.4062/0.6939 | best round 3
+citeseer k=10: DeepWalk 0.4303/0.6734 | GCN 0.6437/0.8649 | LabelWalk 0.4329/0.7545 | IterLabelWalk 0.5706/0.8280 | best round 6
+citeseer k=20: DeepWalk 0.5000/0.7400 | GCN 0.6661/0.8655 | LabelWalk 0.4836/0.7856 | IterLabelWalk 0.5938/0.8316 | best round 3

@@ -1,0 +1,12 @@
+cora      MLP                                          seed42 test acc 0.7062 auc 0.9198 | val 0.6741 | low-hom acc 0.413
+cora      DeepWalk                                     seed42 test acc 0.8321 auc 0.9679 | val 0.8134 | low-hom acc 0.250
+cora      GCN                                          seed42 test acc 0.8783 auc 0.9868 | val 0.8781 | low-hom acc 0.365 | seeds0-4 acc 0.8818±0.0032 auc 0.9872±0.0009
+cora      GPRGNN-rn (ablation: no gate)                seed42 test acc 0.8898 auc 0.9883 | val 0.8731 | low-hom acc 0.356 | seeds0-4 acc 0.8869±0.0029 auc 0.9889±0.0003
+cora      HomoGPR, lambda=0 (ablation: no aux loss)    seed42 test acc 0.8877 auc 0.9878 | val 0.8781 | low-hom acc 0.346 | seeds0-4 acc 0.8898±0.0036 auc 0.9885±0.0006
+cora      HomoGPR (ours)                               seed42 test acc 0.8846 auc 0.9889 | val 0.8781 | low-hom acc 0.356 | seeds0-4 acc 0.8879±0.0028 auc 0.9889±0.0010
+citeseer  MLP                                          seed42 test acc 0.6842 auc 0.9070 | val 0.6788 | low-hom acc 0.378
+citeseer  DeepWalk                                     seed42 test acc 0.5757 auc 0.8098 | val 0.5939 | low-hom acc 0.224
+citeseer  GCN                                          seed42 test acc 0.7668 auc 0.9366 | val 0.7758 | low-hom acc 0.228 | seeds0-4 acc 0.7668±0.0121 auc 0.9325±0.0037
+citeseer  GPRGNN-rn (ablation: no gate)                seed42 test acc 0.7900 auc 0.9412 | val 0.7919 | low-hom acc 0.293 | seeds0-4 acc 0.7819±0.0078 auc 0.9412±0.0006
+citeseer  HomoGPR, lambda=0 (ablation: no aux loss)    seed42 test acc 0.7754 auc 0.9395 | val 0.8000 | low-hom acc 0.264 | seeds0-4 acc 0.7800±0.0027 auc 0.9408±0.0007
+citeseer  HomoGPR (ours)                               seed42 test acc 0.7857 auc 0.9403 | val 0.7919 | low-hom acc 0.321 | seeds0-4 acc 0.7768±0.0096 auc 0.9379±0.0023

@@ -1,0 +1,2 @@
+cora      lam 0.3 mask 0.2 binit 0.9 | VAL s42 0.8781 mean 0.8791 | test s42 0.8846/0.9889 | mean 0.8879±0.0028 auc 0.9889 | rho(beta,hom) [0.62 0.65 0.64 0.62 0.62 0.65] | beta lo/hi 0.720/0.923 | lowhom acc 0.3526
+citeseer  lam 0.3 mask 0.2 binit 0.9 | VAL s42 0.7879 mean 0.7947 | test s42 0.7719/0.9373 | mean 0.7768±0.0022 auc 0.9402 | rho(beta,hom) [0.49 0.45 0.45 0.44 0.42 0.46] | beta lo/hi 0.748/0.836 | lowhom acc 0.2907

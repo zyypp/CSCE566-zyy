@@ -1,0 +1,20 @@
+cora w=(1.0,0.5,0.25) val acc 0.7512 auc 0.9569 {'T': 0.05} 16.1s
+cora w=(1.0,0.5,0.5) val acc 0.7736 auc 0.9620 {'T': 0.05} 16.9s
+cora w=(1.0,0.5,1.0) val acc 0.7861 auc 0.9612 {'T': 0.05} 16.1s
+cora w=(1.0,1.0,0.25) val acc 0.7313 auc 0.9574 {'T': 0.05} 15.8s
+cora w=(1.0,1.0,0.5) val acc 0.7388 auc 0.9586 {'T': 0.05} 16.2s
+cora w=(1.0,1.0,1.0) val acc 0.7910 auc 0.9597 {'T': 0.05} 16.4s
+cora w=(1.0,2.0,0.25) val acc 0.6493 auc 0.9480 {'T': 0.05} 15.9s
+cora w=(1.0,2.0,0.5) val acc 0.7090 auc 0.9456 {'T': 0.05} 15.8s
+cora w=(1.0,2.0,1.0) val acc 0.7289 auc 0.9529 {'T': 0.05} 16.5s
+==> cora LabelWalk best w=(1.0, 1.0, 1.0) val 0.7910 | TEST acc 0.8143 auc 0.9768
+citeseer w=(1.0,0.5,0.25) val acc 0.6808 auc 0.8899 {'T': 0.05} 27.7s
+citeseer w=(1.0,0.5,0.5) val acc 0.7030 auc 0.8982 {'T': 0.05} 28.1s
+citeseer w=(1.0,0.5,1.0) val acc 0.7172 auc 0.8972 {'T': 0.05} 27.7s
+citeseer w=(1.0,1.0,0.25) val acc 0.6727 auc 0.8832 {'T': 0.05} 28.5s
+citeseer w=(1.0,1.0,0.5) val acc 0.6687 auc 0.8886 {'T': 0.05} 28.0s
+citeseer w=(1.0,1.0,1.0) val acc 0.7051 auc 0.9062 {'T': 0.05} 28.3s
+citeseer w=(1.0,2.0,0.25) val acc 0.6000 auc 0.8554 {'T': 0.05} 27.9s
+citeseer w=(1.0,2.0,0.5) val acc 0.6101 auc 0.8753 {'T': 0.05} 28.5s
+citeseer w=(1.0,2.0,1.0) val acc 0.6707 auc 0.8919 {'T': 0.05} 27.8s
+==> citeseer LabelWalk best w=(1.0, 0.5, 1.0) val 0.7172 | TEST acc 0.7091 auc 0.9010

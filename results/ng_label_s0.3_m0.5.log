@@ -1,0 +1,3 @@
+  return torch.sparse_coo_tensor(
+cora      label  scale 0.3 mask 0.5 | VAL seed42 0.8756 mean 0.8781 | test seed42 0.8919/0.9895 | seeds0-4 acc 0.8877 ± 0.0050 auc 0.9895
+citeseer  label  scale 0.3 mask 0.5 | VAL seed42 0.7859 mean 0.7907 | test seed42 0.7788/0.9396 | seeds0-4 acc 0.7824 ± 0.0014 auc 0.9406

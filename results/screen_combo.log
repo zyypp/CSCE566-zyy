@@ -1,0 +1,16 @@
+cora      GCN                acc 0.8818 ± 0.0032 | auc 0.9872 | 5-seed ensemble acc 0.8867 auc 0.9887
+cora      GCN rn drop.7      acc 0.8808 ± 0.0008 | auc 0.9862 | 5-seed ensemble acc 0.8804 auc 0.9866
+cora      GCN rn drop.7 h128 acc 0.8827 ± 0.0029 | auc 0.9871 | 5-seed ensemble acc 0.8846 auc 0.9874
+cora      APPNP rn drop.7    acc 0.8844 ± 0.0039 | auc 0.9864 | 5-seed ensemble acc 0.8909 auc 0.9865
+cora      GCNII rn           acc 0.8464 ± 0.0062 | auc 0.9697 | 5-seed ensemble acc 0.8510 auc 0.9718
+cora      GPRGNN rn          acc 0.8869 ± 0.0029 | auc 0.9889 | 5-seed ensemble acc 0.8898 auc 0.9894
+cora      GAT rn             acc 0.8774 ± 0.0024 | auc 0.9853 | 5-seed ensemble acc 0.8762 auc 0.9856
+cora      SGC K2 rn          acc 0.8191 ± 0.0050 | auc 0.9797 | 5-seed ensemble acc 0.8237 auc 0.9799
+citeseer  GCN                acc 0.7668 ± 0.0121 | auc 0.9325 | 5-seed ensemble acc 0.7659 auc 0.9378
+citeseer  GCN rn drop.7      acc 0.7687 ± 0.0086 | auc 0.9349 | 5-seed ensemble acc 0.7668 auc 0.9370
+citeseer  GCN rn drop.7 h128 acc 0.7747 ± 0.0036 | auc 0.9405 | 5-seed ensemble acc 0.7788 auc 0.9409
+citeseer  APPNP rn drop.7    acc 0.7628 ± 0.0029 | auc 0.9360 | 5-seed ensemble acc 0.7616 auc 0.9365
+citeseer  GCNII rn           acc 0.7611 ± 0.0041 | auc 0.9210 | 5-seed ensemble acc 0.7676 auc 0.9243
+citeseer  GPRGNN rn          acc 0.7819 ± 0.0078 | auc 0.9412 | 5-seed ensemble acc 0.7814 auc 0.9422
+citeseer  GAT rn             acc 0.7675 ± 0.0048 | auc 0.9400 | 5-seed ensemble acc 0.7642 auc 0.9403
+citeseer  SGC K2 rn          acc 0.7508 ± 0.0007 | auc 0.9365 | 5-seed ensemble acc 0.7504 auc 0.9364

@@ -1,0 +1,7 @@
+  return torch.sparse_coo_tensor(
+cora      gpr    seed42 0.8898/0.9883 | seeds0-4 acc 0.8869 ± 0.0029 auc 0.9889
+cora      hop    seed42 0.8898/0.9904 | seeds0-4 acc 0.8835 ± 0.0042 auc 0.9878
+cora      label  seed42 0.8583/0.9681 | seeds0-4 acc 0.8785 ± 0.0141 auc 0.9838
+citeseer  gpr    seed42 0.7900/0.9412 | seeds0-4 acc 0.7819 ± 0.0078 auc 0.9412
+citeseer  hop    seed42 0.7745/0.9402 | seeds0-4 acc 0.7761 ± 0.0070 auc 0.9401
+citeseer  label  seed42 0.7694/0.9316 | seeds0-4 acc 0.7664 ± 0.0245 auc 0.9309

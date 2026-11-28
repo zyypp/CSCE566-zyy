@@ -1,0 +1,7 @@
+== citeseer
+  GCN (tuned)            val 0.7879/0.9379 | test 0.7840/0.9360 | {'hidden': 64, 'dropout': 0.7, 'wd': 0.0005, 'best_epoch': 7}
+  LW-GCN r0              val 0.7818/0.9266 | test 0.7539/0.9313 | {'hidden': 128, 'dropout': 0.7, 'wd': 0.001, 'best_epoch': 23}
+  Iter-LW-GCN r1 (ps 348, 0.908) val 0.7818/0.9326 | test 0.7616/0.9371 | {'hidden': 128, 'dropout': 0.7, 'wd': 0.001, 'best_epoch': 14}
+  Iter-LW-GCN r2 (ps 697, 0.877) val 0.7838/0.9268 | test 0.7530/0.9297 | {'hidden': 128, 'dropout': 0.7, 'wd': 0.001, 'best_epoch': 23}
+  Iter-LW-GCN r3 (ps 1046, 0.784) val 0.7838/0.9368 | test 0.7625/0.9372 | {'hidden': 128, 'dropout': 0.7, 'wd': 0.001, 'best_epoch': 12}
+  -> Iter-LW-GCN best round 3: test {'acc': 0.7624784853700516, 'auc': 0.9372264452122437}  (562s)

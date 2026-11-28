@@ -1,0 +1,1 @@
+citeseer k= 2: DeepWalk 0.3881/0.6435 | GCN 0.5602/0.8240 | GPRGNN-rn 0.6076/0.8426 | HomoGPR 0.5921/0.8442 | LabelWalk 0.3236/0.6688 | IterLabelWalk 0.5060/0.7726

@@ -1,0 +1,1 @@
+cora k=20: DeepWalk 0.7135/0.9289 | GCN 0.8048/0.9690 | GPRGNN-rn 0.8248/0.9745 | HomoGPR 0.8384/0.9742 | LabelWalk 0.6034/0.9213 | IterLabelWalk 0.7240/0.9440

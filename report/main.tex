@@ -1,0 +1,287 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage{cvpr}  % camera-ready style (no line numbers)
+
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\definecolor{blueA}{HTML}{EFF5FC}
+\definecolor{blueB}{HTML}{D3E4F6}
+\definecolor{blueC}{HTML}{7FAAD8}
+\definecolor{blueD}{HTML}{2F6DB5}
+\definecolor{blueE}{HTML}{14365E}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\def\confName{CSCE566}
+\def\confYear{2026}
+
+\title{HomoGPR: Learning When to Trust Neighbours for Node Classification}
+
+\author{Yanyu Zhou\\
+CSCE566 Final Project, Problem 4\\
+{\small Code: \url{https://github.com/zyypp/CSCE566-zyy}}
+}
+
+\begin{document}
+\maketitle
+
+%-------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+Node classification on citation graphs asks for the topic of every paper given its words, the citation links and the
+topics of a subset of papers. Two families of methods are standard. \emph{Shallow embeddings} such as
+DeepWalk~\cite{perozzi2014deepwalk} learn node vectors from random walks on the graph alone, and \emph{graph neural
+networks} such as GCN~\cite{kipf2017gcn} combine node features with neighbourhood aggregation. Both rely on
+\emph{homophily}: linked papers tend to share a topic.
+
+Homophily holds on average but not for every node. Cora and Citeseer have edge homophily $0.81$ and $0.74$. When we
+analysed the errors of a GCN trained on the standard Keras split~\cite{salama2021keras}, we found they are concentrated
+on nodes whose neighbours mostly belong to \emph{other} classes. The average node homophily of misclassified test
+nodes is $0.39$ (Cora) and $0.24$ (Citeseer), against $0.90$ and $0.88$ for correctly classified ones. Nodes with
+homophily below $0.5$ account for $57\%$ and $70\%$ of all GCN errors. For these nodes, aggregating neighbours actively
+hurts. GCN cannot detect this, because it applies the same propagation to every node. It also uses the training labels
+only in the loss, although half of the nodes are labelled and their labels say directly how similar a node's
+neighbourhood is to the node.
+
+We propose \textbf{HomoGPR}, which lets every node decide how much to trust its neighbours. A generalized-PageRank
+(GPR) backbone~\cite{chien2021gprgnn} produces a multi-hop representation. A per-node gate
+$\beta_v\in(0,1)$ mixes it with the node's own feature representation, and is computed from statistics of the
+\emph{visible labels} in the node's neighbourhood. An auxiliary loss trains $\beta_v$ to predict the node's local
+homophily. Our contributions are:
+(i) an error analysis showing where GCN fails on Cora/Citeseer;
+(ii) HomoGPR, a label-supervised, interpretable trust gate on top of GPR propagation;
+(iii) experiments with DeepWalk and GCN baselines, ablations, a gate analysis and a low-label study.
+HomoGPR outperforms both required baselines in accuracy and AUC on both datasets. We also report honestly that,
+with $50\%$ labels, its accuracy is on par with its gate-free GPR ablation.
+
+%-------------------------------------------------------------------------
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Graph embeddings.} DeepWalk~\cite{perozzi2014deepwalk} treats truncated random walks as sentences and trains
+skip-gram node embeddings. node2vec~\cite{grover2016node2vec} biases the walks. These methods ignore node features.
+
+\textbf{Graph neural networks.} GCN~\cite{kipf2017gcn} stacks normalized neighbourhood averaging and linear layers.
+GAT~\cite{velickovic2018gat} learns attention weights over edges. APPNP~\cite{gasteiger2019appnp} decouples the
+feature transformation from a personalized-PageRank propagation. GPRGNN~\cite{chien2021gprgnn} learns the propagation
+coefficients of every hop. GCNII~\cite{chen2020gcnii} and DAGNN~\cite{liu2020dagnn} enable deeper propagation; DAGNN
+also adapts the receptive field per node, but without supervision.
+
+\textbf{Heterophily.} Geom-GCN~\cite{pei2020geomgcn}, H$_2$GCN~\cite{zhu2020h2gcn} and ACM-GCN~\cite{luan2022acm}
+design architectures for graphs whose neighbours often differ in class. ACM-GCN, like us, mixes channels per node.
+Our gate differs in that it is driven by observed labels and explicitly supervised to estimate homophily.
+
+\textbf{Using labels.} Label propagation and Correct\&Smooth~\cite{huang2021cs} exploit training labels at inference.
+UniMP~\cite{shi2021unimp} and the label trick~\cite{wang2021bag} feed masked labels as inputs. We borrow the masking
+protocol, but use labels only to decide \emph{how} to propagate, not as input features.
+
+%-------------------------------------------------------------------------
+\section{Method}
+\label{sec:method}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\small, >={Latex[length=4.5pt,width=4pt]}, line width=0.7pt,
+  base/.style={draw=blueC, rounded corners=1.5pt, align=center, minimum height=0.78cm, inner sep=3pt, fill=blueA, text=blueE},
+  key/.style={base, fill=blueB, draw=blueD, line width=0.9pt},
+  arr/.style={->, draw=blueE},
+  aux/.style={->, draw=blueC, dashed}]
+% top row: backbone
+\node[base, minimum width=1.6cm] (x)   at (0,0)     {$\mathbf{X}$};
+\node[base, minimum width=1.6cm] (mlp) at (2.4,0)   {MLP};
+\node[base, minimum width=1.6cm] (h0)  at (4.8,0)   {$\mathbf{H}^{(0)}$};
+\node[base, minimum width=3.0cm] (gpr) at (8.0,0)   {GPR: $\sum_k \gamma_k \hat{\mathbf{A}}^{k}\mathbf{H}^{(0)}$};
+\node[key,  minimum width=3.4cm] (mix) at (12.2,0)  {$(1-\beta_v)\,\mathbf{h}^{(0)}_v+\beta_v\,\mathbf{z}_v$};
+\node[base, minimum width=1.2cm] (out) at (15.3,0)  {$\hat{\mathbf{y}}_v$};
+% bottom row: gate
+\node[base, minimum width=2.4cm] (lab)  at (2.0,-1.9) {visible labels};
+\node[key,  minimum width=4.2cm] (stats) at (6.4,-1.9) {neighbour label statistics $\mathbf{c}_v$};
+\node[key,  minimum width=3.4cm] (gate) at (12.2,-1.9) {gate $\beta_v=\sigma(g_\phi(\mathbf{c}_v))$};
+% arrows (orthogonal only)
+\draw[arr] (x) -- (mlp);
+\draw[arr] (mlp) -- (h0);
+\draw[arr] (h0) -- (gpr);
+\draw[arr] (gpr) -- node[above, font=\footnotesize, text=blueE] {$\mathbf{z}_v$} (mix);
+\draw[arr] (mix) -- (out);
+\draw[arr] (h0.north) -- ++(0,0.55) -| ([xshift=-1.1cm]mix.north);
+\draw[arr] (lab) -- (stats);
+\draw[arr] (stats) -- (gate);
+\draw[arr] (gate) -- node[right, font=\footnotesize, text=blueE] {$\beta_v$} (mix);
+\draw[aux] (h0.south) -- (h0.south |- stats.north);
+\draw[aux] (gpr.south) -- (gpr.south |- stats.north);
+\node[font=\footnotesize, text=blueD, below=0.12cm of gate] {aux.\ loss $\mathrm{BCE}(\beta_v,\hat h_v)$};
+\node[font=\footnotesize, text=blueD, below=0.12cm of out] {$\mathcal{L}_{\mathrm{CE}}$};
+\end{tikzpicture}
+\caption{HomoGPR. A GPR backbone gives multi-hop logits $\mathbf{z}_v$. A gate $\beta_v$, computed from the visible
+labels around $v$ and their agreement with the current predictions (dashed, no gradient), mixes them with the node's
+own logits $\mathbf{h}^{(0)}_v$. The gate is supervised by the observed homophily $\hat h_v$ of training nodes whose
+labels are masked in that epoch.}
+\label{fig:arch}
+\end{figure*}
+
+\textbf{Setup.} Let $G=(V,E)$ be the citation graph with $N$ nodes, binary bag-of-words features
+$\mathbf{X}\in\{0,1\}^{N\times F}$ and labels $y_v\in\{1,\dots,C\}$ known on a training set $V_L$.
+$\hat{\mathbf{A}}=\tilde{\mathbf{D}}^{-1/2}(\mathbf{A}+\mathbf{I})\tilde{\mathbf{D}}^{-1/2}$ is the normalized
+adjacency of the undirected graph with self-loops.
+
+\textbf{GPR backbone.} Features are row-normalized and mapped by a two-layer MLP to class logits
+$\mathbf{H}^{(0)}=f_\theta(\mathbf{X})$. These are propagated with learnable coefficients~\cite{chien2021gprgnn}:
+$\mathbf{z}=\sum_{k=0}^{K}\gamma_k\hat{\mathbf{A}}^k\mathbf{H}^{(0)}$, with $\gamma$ initialised to
+personalized-PageRank weights $\gamma_k=\alpha(1-\alpha)^k$. The coefficients are shared by \emph{all} nodes, so
+GPRGNN cannot treat heterophilous nodes differently.
+
+\textbf{Trust gate.} HomoGPR outputs
+\begin{equation}
+  \mathbf{o}_v=(1-\beta_v)\,\mathbf{h}^{(0)}_v+\beta_v\,\mathbf{z}_v,\qquad
+  \beta_v=\sigma\big(g_\phi(\mathbf{c}_v)\big),
+\end{equation}
+where $g_\phi$ is a small MLP and $\mathbf{c}_v$ summarises the \emph{visible} labels around $v$. Let $V_{\mathrm{vis}}$
+be the set of nodes whose label is visible. For $r\in\{1,2\}$ let $\mathbf{n}^{(r)}_v\in\mathbb{N}^C$ count the
+classes of visible-label nodes among the $r$-hop neighbours, and let $\mathbf{p}^{(r)}_v$ be its normalised histogram.
+Then $\mathbf{c}_v$ concatenates, for both hops, $\mathbf{p}^{(r)}_v$, its entropy, $\log(1+\|\mathbf{n}^{(r)}_v\|_1)$,
+an indicator of whether any labelled neighbour exists, and the agreements
+$\langle\mathbf{p}^{(r)}_v,\mathrm{softmax}(\mathbf{h}^{(0)}_v)\rangle$ and
+$\langle\mathbf{p}^{(r)}_v,\mathrm{softmax}(\mathbf{z}_v)\rangle$ (with gradients stopped). The
+agreements estimate the probability that a random labelled neighbour has the node's predicted class, i.e., a
+label-based estimate of homophily. The node's own label is never part of $\mathbf{c}_v$.
+
+\textbf{Label masking and auxiliary loss.} At every epoch we randomly split $V_L$. A fraction $1-r$ of the nodes forms
+$V_{\mathrm{vis}}$, and the remaining fraction $r$ ($V_{\mathrm{loss}}$) carries the loss, so a node can never see its
+own label. For $v\in V_{\mathrm{loss}}$ with at least one visible 1-hop neighbour, the observed homophily
+$\hat h_v=n^{(1)}_{v,y_v}/\|\mathbf{n}^{(1)}_v\|_1$ is the target of the gate:
+\begin{equation}
+  \mathcal{L}=\tfrac{1}{|V_{\mathrm{loss}}|}\textstyle\sum_{v}\mathrm{CE}(\mathbf{o}_v,y_v)
+  +\lambda\,\tfrac{1}{|V_h|}\sum_{v\in V_h}\mathrm{BCE}(\beta_v,\hat h_v).
+\end{equation}
+Without this term ($\lambda=0$), the gate collapses to $\beta_v\approx1$ (\cref{sec:gate}). At inference all training
+labels are visible; validation and test labels are never used. The gate adds $O((|E|+|E_2|)C)$ work per epoch for the neighbour statistics ($E_2$: 2-hop pairs), on top of
+GPR's $O(K|E|C)$.
+
+%-------------------------------------------------------------------------
+\section{Experiments}
+\label{sec:exp}
+
+\textbf{Data and protocol.} We use the raw Cora (2708 papers, 1433 words, 7 classes, 5429 citations) and Citeseer
+(3312 papers, 3703 words, 6 classes, 4732 citations) datasets of~\cite{sen2008collective}. We load them exactly as in
+the Keras example~\cite{salama2021keras}: papers and classes are indexed by sorted ID, and the split is stratified per
+class into 50\%/15\%/35\% train/validation/test with \texttt{default\_rng(42)}. This gives 1353/402/953 nodes for Cora
+and 1655/495/1162 for Citeseer. Graph models use undirected edges. In Citeseer, 17 citations point to papers that are
+missing from the content file and are dropped. We report test \textbf{accuracy} and macro one-vs-rest \textbf{AUC}
+from the predicted class probabilities, for seed 42. For the graph neural networks we also report the mean$\pm$std
+over five further model seeds (0--4) on the same split. All models are selected on validation accuracy.
+
+\textbf{Baselines and hyper-parameters.}
+\emph{MLP}: the Keras baseline (an FFN block and four residual FFN blocks, each two 32-unit GELU layers with batch
+norm, dropout 0.2; batch 256; early stopping on validation loss).
+\emph{DeepWalk}~\cite{perozzi2014deepwalk}: 10 walks of length 80 per node, window 10, 128-d skip-gram with
+hierarchical softmax, followed by logistic regression with $C$ chosen on validation.
+\emph{GCN}~\cite{kipf2017gcn}: 2 layers, 64 hidden units, dropout 0.5, raw features.
+\emph{HomoGPR}: $K{=}10$, $\alpha{=}0.1$, 64 hidden units, dropout 0.5, gate MLP with 32 hidden units, $\beta$
+initialised to 0.9. $\lambda\in\{0.3,1,3\}$ and $r\in\{0.2,0.5\}$ are chosen by mean validation accuracy
+(Cora: $\lambda{=}0.3,r{=}0.2$; Citeseer: $\lambda{=}3,r{=}0.5$).
+All neural models use full-batch Adam (lr 0.01, weight decay $5\cdot10^{-4}$, 200 epochs) and keep the epoch with the
+best validation accuracy. Code, logs and all numbers are in the repository.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Cora} & \multicolumn{2}{c}{Citeseer}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Method (seed 42) & Acc & AUC & Acc & AUC\\
+\midrule
+MLP (features only)        & 70.62 & 91.98 & 68.42 & 90.70\\
+DeepWalk + LR              & 83.21 & 96.79 & 57.57 & 80.98\\
+GCN                        & 87.83 & 98.68 & 76.68 & 93.66\\
+\textbf{HomoGPR (ours)}    & 88.46 & \textbf{98.89} & 78.57 & 94.03\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Ablations}}\\
+\quad w/o gate (= GPRGNN)  & \textbf{88.98} & 98.83 & \textbf{79.00} & \textbf{94.12}\\
+\quad w/o aux.\ loss ($\lambda{=}0$) & 88.77 & 98.78 & 77.54 & 93.95\\
+\midrule
+Mean$\pm$std, seeds 0--4 & Acc & AUC & Acc & AUC\\
+\midrule
+GCN               & 88.18{\scriptsize$\pm$.32} & 98.72{\scriptsize$\pm$.09} & 76.68{\scriptsize$\pm$1.21} & 93.25{\scriptsize$\pm$.37}\\
+HomoGPR (ours)    & 88.79{\scriptsize$\pm$.28} & 98.89{\scriptsize$\pm$.10} & 77.68{\scriptsize$\pm$.96} & 93.79{\scriptsize$\pm$.23}\\
+\quad w/o gate    & 88.69{\scriptsize$\pm$.29} & 98.89{\scriptsize$\pm$.03} & 78.19{\scriptsize$\pm$.78} & 94.12{\scriptsize$\pm$.06}\\
+\quad w/o aux.\   & 88.98{\scriptsize$\pm$.36} & 98.85{\scriptsize$\pm$.06} & 78.00{\scriptsize$\pm$.27} & 94.08{\scriptsize$\pm$.07}\\
+\bottomrule
+\end{tabular}
+\caption{Test accuracy and macro AUC (\%) on the Keras 50/15/35 split. Bold: best per column.}
+\label{tab:main}
+\end{table}
+
+\textbf{Main results.} \Cref{tab:main} shows that HomoGPR beats both required baselines on both datasets and both
+metrics. Against GCN it gains $+0.6$/$+1.9$ accuracy and $+0.2$/$+0.4$ AUC on Cora/Citeseer for seed 42, and $+0.6$/$+1.0$ accuracy
+on average over seeds, with lower variance on Citeseer. DeepWalk is competitive on Cora ($83.2$) but collapses on the
+sparser Citeseer ($57.6$), where $30\%$ of the validation nodes have no labelled neighbour and the word features carry
+most of the signal (MLP: $68.4$). Part of the gain over GCN comes from row-normalising the features: in our
+exploration, a GCN on row-normalised features averaged $88.4$/$77.6$.
+
+\textbf{Ablations.} With $50\%$ labels the gate does not improve accuracy over the plain GPR backbone. On seed 42 the
+gate-free model is the best entry in three of the four columns. The seed-mean accuracies of the three variants lie
+within one standard deviation of each other, and on Citeseer the gate-free model also has a higher mean AUC
+($94.12$ vs.\ $93.79$). The gate does pay off on the nodes it targets. On the 246 Citeseer test nodes with homophily
+below $0.5$, accuracy rises from $22.8\%$ (GCN) and $29.3\%$ (GPR) to $32.1\%$ (HomoGPR). On Cora's 104 such nodes, the
+three models are tied ($35.6$--$36.5\%$). These nodes are a small fraction of the test set, and the gate's fallback,
+the node's own logits $\mathbf{h}^{(0)}$, is only as good as an MLP ($70.6$/$68.4$). Shifting weight towards
+$\mathbf{h}^{(0)}$ therefore fixes few errors overall.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/gate.pdf}
+\caption{(a) Mean$\pm$std of the learned gate $\beta_v$ on test nodes, binned by true node homophily (analysis
+only, seed 42). $\rho$ is the Spearman correlation averaged over 6 seeds. (b) Citeseer test accuracy per bin.}
+\label{fig:gate}
+\end{figure}
+
+\textbf{Does the gate learn homophily?}\label{sec:gate}
+\Cref{fig:gate}a compares $\beta_v$ with the true node homophily of test nodes, computed from all neighbours' ground-truth
+labels and never used by the model. The Spearman correlation is $\rho=0.63$ on Cora (range $0.62$--$0.65$ over 6 seeds)
+and $0.51$ on Citeseer ($0.50$--$0.52$). Without the auxiliary loss it is $0.00$, because the gate saturates at
+$\beta_v\approx1$. Nodes in the most homophilous bin receive $\beta=0.96$/$0.80$, and nodes in the
+$[0.25,0.5)$ bin receive $0.62$/$0.41$. The lowest bin is the exception: these nodes rarely have a visible
+same-class neighbour, so the gate cannot recognise them.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/lowlabel.pdf}
+\caption{Test accuracy with $k$ labels per class drawn from the training split (seed 42; validation and test sets
+unchanged; hyper-parameters as in \cref{tab:main}).}
+\label{fig:low}
+\end{figure}
+
+\textbf{Fewer labels.} \Cref{fig:low} keeps only $k\in\{2,5,10,20\}$ training labels per class. HomoGPR beats GCN in 6
+of the 8 settings in accuracy and 7 of 8 in AUC. With $k{=}10,20$ on Cora it also beats the GPR backbone (by
+$+2.1$/$+1.4$; $81.2$ and $83.8\%$). With $k{=}2$ (14 labels in total) its statistics are almost empty and accuracy
+drops to $56.4\%$ against $70.1\%$ for GPR. Hyper-parameters were not re-tuned for this regime.
+
+\textbf{Other things we tried.} Feeding masked labels as input features (label trick) matched GCN ($88.3$ vs.\ $88.2$
+on Cora, mean of 5 seeds). Adding word-similarity $k$NN edges hurt by $2$--$7$ points, and self-training with pseudo-labels gave no gain at
+$50\%$ labels. This is why HomoGPR uses labels only to steer propagation.
+
+%-------------------------------------------------------------------------
+\section{Conclusion}
+\label{sec:conclusion}
+
+GCN's errors on Cora and Citeseer are concentrated on heterophilous nodes, which a single global propagation rule
+cannot handle. HomoGPR adds a per-node trust gate, driven by visible labels and supervised to estimate local homophily,
+to a GPR backbone. It outperforms DeepWalk and GCN in accuracy and AUC on both datasets, and its gate is interpretable:
+$\beta_v$ correlates with true homophily ($\rho=0.63$/$0.51$). Its main weakness is that, with $50\%$ labels, the gate
+brings no overall accuracy gain over the gate-free GPR model. The alternative it falls back on, the node's own
+features, is too weak, and it fails when labels are very scarce. Future work: a stronger fallback (\eg, 2-hop or
+compatibility-aware aggregation instead of $\mathbf{h}^{(0)}$), a per-hop rather than scalar gate with the same
+supervision, and gate statistics computed from confident predictions when few labels are available.
+
+{\small
+\bibliographystyle{ieeenat_fullname}
+\bibliography{refs}
+}
+
+\end{document}
