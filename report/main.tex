@@ -40,9 +40,8 @@ networks} such as GCN~\cite{kipf2017gcn} combine node features with neighbourhoo
 
 Homophily holds on average but not for every node. Cora and Citeseer have edge homophily $0.81$ and $0.74$. When we
 analysed the errors of a GCN trained on the standard Keras split~\cite{salama2021keras}, we found they are concentrated
-on nodes whose neighbours mostly belong to \emph{other} classes. The average node homophily of misclassified test
-nodes is $0.39$ (Cora) and $0.24$ (Citeseer), against $0.90$ and $0.88$ for correctly classified ones. Nodes with
-homophily below $0.5$ account for $57\%$ and $70\%$ of all GCN errors. For these nodes, aggregating neighbours actively
+on nodes whose neighbours mostly belong to \emph{other} classes: nodes with homophily below $0.5$ account for
+$57\%$ (Cora) and $70\%$ (Citeseer) of all GCN errors (\cref{tab:data}). For these nodes, aggregating neighbours actively
 hurts. GCN cannot detect this, because it applies the same propagation to every node. It also uses the training labels
 only in the loss, although half of the nodes are labelled and their labels say directly how similar a node's
 neighbourhood is to the node.
@@ -166,14 +165,23 @@ GPR's $O(K|E|C)$.
 \section{Experiments}
 \label{sec:exp}
 
-\textbf{Data and protocol.} We use the raw Cora (2708 papers, 1433 words, 7 classes, 5429 citations) and Citeseer
-(3312 papers, 3703 words, 6 classes, 4732 citations) datasets of~\cite{sen2008collective}. We load them exactly as in
+\textbf{Data and protocol.} We use the raw Cora and Citeseer citation datasets of~\cite{sen2008collective}
+(\cref{tab:data}). We load them exactly as in
 the Keras example~\cite{salama2021keras}: papers and classes are indexed by sorted ID, and the split is stratified per
 class into 50\%/15\%/35\% train/validation/test with \texttt{default\_rng(42)}. This gives 1353/402/953 nodes for Cora
 and 1655/495/1162 for Citeseer. Graph models use undirected edges. In Citeseer, 17 citations point to papers that are
 missing from the content file and are dropped. We report test \textbf{accuracy} and macro one-vs-rest \textbf{AUC}
 from the predicted class probabilities, for seed 42. For the graph neural networks we also report the mean$\pm$std
 over five further model seeds (0--4) on the same split. All models are selected on validation accuracy.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tab_data}
+\caption{Top: dataset statistics on the Keras split. Bottom: where GCN fails (seed 42, test set). Node homophily uses
+ground-truth labels of all neighbours (analysis only). MLP uses features only.}
+\label{tab:data}
+\end{table}
 
 \textbf{Baselines and hyper-parameters.}
 \emph{MLP}: the Keras baseline (an FFN block and four residual FFN blocks, each two 32-unit GELU layers with batch
@@ -217,6 +225,16 @@ HomoGPR (ours)    & 88.79{\scriptsize$\pm$.28} & 98.89{\scriptsize$\pm$.10} & 77
 \label{tab:main}
 \end{table}
 
+\textbf{Where does GCN fail?} \Cref{tab:data} (bottom) motivates our design. Both graphs are homophilous on
+average, yet GCN's wrong test predictions sit on nodes with mean homophily $0.39$/$0.24$ against $0.90$/$0.88$ for
+correct ones. Two further observations shaped HomoGPR. First, the labels that GCN ignores at inference are
+informative: plain label propagation from the training labels, without any features, reaches $82.6$/$69.7\%$
+validation accuracy, and most nodes have a labelled neighbour. These labels can therefore tell, per node, whether its
+neighbourhood is likely to agree with it. Second, the node's own features are a weak alternative. When GCN and a
+features-only MLP disagree, GCN is right $74.7$/$55.4\%$ of the time and the MLP only $11.9$/$25.8\%$, although an
+oracle that picks the correct one would reach $91.1$/$83.9\%$. A gate can only help if it finds the few nodes where the
+features are more reliable, and the label statistics are what let it do so.
+
 \textbf{Main results.} \Cref{tab:main} shows that HomoGPR beats both required baselines on both datasets and both
 metrics. Against GCN it gains $+0.6$/$+1.9$ accuracy and $+0.2$/$+0.4$ AUC on Cora/Citeseer for seed 42, and $+0.6$/$+1.0$ accuracy
 on average over seeds, with lower variance on Citeseer. DeepWalk is competitive on Cora ($83.2$) but collapses on the
@@ -248,6 +266,20 @@ and $0.51$ on Citeseer ($0.50$--$0.52$). Without the auxiliary loss it is $0.00$
 $\beta_v\approx1$. Nodes in the most homophilous bin receive $\beta=0.96$/$0.80$, and nodes in the
 $[0.25,0.5)$ bin receive $0.62$/$0.41$. The lowest bin is the exception: these nodes rarely have a visible
 same-class neighbour, so the gate cannot recognise them.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\input{tab_sens}
+\caption{Sensitivity to the auxiliary-loss weight $\lambda$ and mask rate $r$: validation and test accuracy (\%,
+mean of seeds 0--4) and Spearman $\rho(\beta_v,\text{homophily})$ (mean of 6 seeds). Bold: selected configuration.}
+\label{tab:sens}
+\end{table}
+
+\textbf{Sensitivity.} \Cref{tab:sens} shows that validation accuracy varies by at most $0.5$ points over all eight
+settings. The supervision is what makes the gate meaningful: every $\lambda>0$ gives $\rho$ between $0.44$ and $0.65$,
+while $\lambda=0$ gives $\rho\approx0$ at the same accuracy. We select among $\lambda>0$ because $\lambda=0$ removes the
+mechanism under study. On Cora, $\lambda=0$ actually has the highest validation accuracy.
 
 \begin{figure}[t]
 \centering

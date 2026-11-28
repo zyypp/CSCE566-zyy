@@ -1,0 +1,18 @@
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Cora & Citeseer\\
+\midrule
+Nodes / features / classes & 2708 / 1433 / 7 & 3312 / 3703 / 6\\
+Edges (undirected) & 5278 & 4536\\
+Train / val / test & 1353/402/953 & 1655/495/1162\\
+Edge homophily & 0.81 & 0.74\\
+Isolated nodes (\%) & 0.0 & 1.4\\
+Val nodes w/ labelled nbr (\%) & 79.4 & 69.7\\
+Label propagation, val acc & 82.6 & 69.7\\
+\midrule GCN test errors & 116 / 953 & 271 / 1162\\
+\quad node homophily, wrong / right & 0.39 / 0.90 & 0.24 / 0.88\\
+\quad errors with homophily $<0.5$ (\%) & 56.9 & 70.1\\
+GCN $\neq$ MLP: GCN / MLP right (\%) & 74.7 / 11.9 & 55.4 / 25.8\\
+Oracle GCN $\lor$ MLP, test acc & 91.1 & 83.9\\
+\bottomrule
+\end{tabular}

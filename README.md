@@ -39,10 +39,11 @@ All commands are run from the repository root. Logs and JSON files are written t
 
 | What | Command | Output |
 |---|---|---|
-| Final main table (Tab. 1) | `python src/final_main.py` | `results/final_main.{log,json}` |
+| Final main table (Tab. 2) | `python src/final_main.py` | `results/final_main.{log,json}` |
 | Low-label study (Fig. 3) | `python src/final_low_label.py --dataset cora --k 2` (k ∈ {2,5,10,20}, both datasets) | `results/final_low_*.json` |
-| Gate / error analysis (Fig. 2, text) | `python src/analysis.py` | `results/analysis.json` |
+| Gate / error analysis (Fig. 2, Tab. 1) | `python src/analysis.py` | `results/analysis.json` |
 | Figures | `python src/make_figures.py` | `report/figs/*.pdf` |
+| Tables 1 and 3 (data / failure analysis, sensitivity) | `python src/make_tables.py` | `report/tab_data.tex`, `report/tab_sens.tex` |
 | HomoGPR hyper-parameter selection | `python src/homogpr.py --lam {0,0.3,1,3} --mask_rate {0.2,0.5} --tag ...` | `results/hg_*.{log,json}` |
 | Baselines alone | `python src/baselines.py` | `results/baselines.log` |
 
@@ -58,7 +59,7 @@ features are used raw. In Citeseer, 17 citations point to papers that are missin
 | `src/baselines.py` | Keras-style MLP, DeepWalk + logistic regression, GCN |
 | `src/homogpr.py` | **HomoGPR** (model, label statistics, masking, auxiliary loss) |
 | `src/final_config.py` | selected HomoGPR hyper-parameters per dataset |
-| `src/final_main.py`, `src/final_low_label.py`, `src/analysis.py`, `src/make_figures.py` | final experiments |
+| `src/final_main.py`, `src/final_low_label.py`, `src/analysis.py`, `src/make_figures.py`, `src/make_tables.py` | final experiments, figures, tables |
 | `src/screen.py` | screening of GNN variants (APPNP, GPRGNN, GCNII, GAT, SGC, DropEdge, kNN word graph, …) |
 | `src/nodegpr.py` | per-hop node-adaptive GPR (earlier variant, gate without supervision) |
 | `src/label_gcn.py` | GCN with masked labels as input + prediction recycling |

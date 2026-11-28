@@ -12,6 +12,7 @@ from scipy.stats import spearmanr
 
 from common import load_dataset, RESULTS_DIR
 from final_main import gcn, gpr_rn
+from baselines import run_mlp
 from homogpr import run_homogpr, true_homophily
 from final_config import HOMOGPR_CFG
 
@@ -40,6 +41,15 @@ for name in ["cora", "citeseer"]:
     Pg = gcn(D, 42); wrong = te[Pg[te].argmax(1) != D["y"][te]]; right = te[Pg[te].argmax(1) == D["y"][te]]
     r["gcn_errors"] = dict(n_wrong=len(wrong), n_test=len(te), hom_wrong=float(np.nanmean(hom[wrong])),
                            hom_right=float(np.nanmean(hom[right])), frac_wrong_hom_lt_half=float((hom[wrong] < 0.5).mean()))
+    # GCN vs features-only MLP (seed 42): how often could the node's own features rescue a GCN error?
+    from common import set_seed
+    set_seed(42); Pm = run_mlp(D)[0]
+    g = Pg[te].argmax(1) == D["y"][te]; m = Pm[te].argmax(1) == D["y"][te]; dis = Pg[te].argmax(1) != Pm[te].argmax(1)
+    r["gcn_vs_mlp"] = dict(oracle_either=float((g | m).mean()), n_disagree=int(dis.sum()),
+                           gcn_right_on_disagree=float(g[dis].mean()), mlp_right_on_disagree=float(m[dis].mean()),
+                           gcn_wrong_mlp_right=int((~g & m).sum()), gcn_right_mlp_wrong=int((g & ~m).sum()))
+    # val nodes with >=1 labelled 1-hop neighbour (train labels)
+    r["val_with_labelled_nbr"] = float(cov.mean())
     # HomoGPR gate behaviour
     cfg = HOMOGPR_CFG[name]; ok = ~np.isnan(hom[te])
     rhos, rhos0 = [], []
